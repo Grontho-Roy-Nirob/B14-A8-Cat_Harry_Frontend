@@ -135,9 +135,9 @@ The backend `.env` may also contain copied frontend variables; only the ones lis
 
 ## Examiner Test Credentials
 
-| Account       | Email           | Password    |
-| ------------- | --------------- | ----------- |
-| Test Account  | siyam@gmail.com | Siyam1234   |
+| Account      | Email           | Password  |
+| ------------ | --------------- | --------- |
+| Test Account | siyam@gmail.com | Siyam1234 |
 
 Suggested checks with the test accounts:
 
