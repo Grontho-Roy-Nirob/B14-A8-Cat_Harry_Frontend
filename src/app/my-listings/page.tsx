@@ -6,14 +6,22 @@ import { auth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import MyStudioListingList from "@/components/studio/MyStudioListingList";
 import type { IStudio } from "@/types/StudioType";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 const MyListingsPage = async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   const email = session?.user?.email ?? "";
 
+  //Get token from server side cookies
+  const token = await getTokenFromServer();
+
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/my-listings/${email}`,
-    { cache: "no-store" },
+    `${process.env.NEXT_PUBLIC_API_URL}/my-listings/${email}`,{
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
   );
   const studios: IStudio[] = await res.json();
 

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import StudioForm from "@/components/studio/StudioForm";
 import type { IStudio } from "@/types/StudioType";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 const EditStudioPage = async ({
   params,
@@ -9,9 +10,16 @@ const EditStudioPage = async ({
 }) => {
   const { id } = await params;
 
+  //Get token from server side cookies
+  const token = await getTokenFromServer();
+
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/studio/${id}`, {
     cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
+
   if (!res.ok) notFound();
   const studio: IStudio = await res.json();
 

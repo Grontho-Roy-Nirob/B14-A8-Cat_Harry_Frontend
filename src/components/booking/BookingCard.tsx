@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import type { IBooking } from "@/types/BookingType";
 import type { IStudio } from "@/types/StudioType";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 const hours = [
   "9:00 AM",
@@ -54,13 +55,19 @@ const isBookableDate = (value: string) => value !== "" && value >= todayKey();
 
 const fetchBookingsFor = async (email: string): Promise<IBooking[]> => {
   if (!email) return [];
+
+  // Get token from client-side cookies
+  const token = await getTokenFromClient();
+
   try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/my-bookings/${encodeURIComponent(email)}`,
-      { cache: "no-store" },
-    );
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/my-bookings/${email}`, {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    
     if (!res.ok) return [];
     return (await res.json()) as IBooking[];
+
   } catch {
     // If the API is unavailable, treat the slot list as empty.
     return [];
@@ -256,9 +263,15 @@ const BookingCard = ({ studio }: { studio: IStudio }) => {
         totalPrice: total,
       };
 
+      // Get token from client-side cookies
+      const token = await getTokenFromClient();
+
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/booking`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(booking),
       });
       const inserted = (await res.json().catch(() => null)) as {
@@ -267,10 +280,10 @@ const BookingCard = ({ studio }: { studio: IStudio }) => {
 
       if (!res.ok) throw new Error("Booking failed");
 
-      if (studio.ownerEmail && studio.ownerEmail !== booking.email) {
+      if (studio.ownerEmail) {
         await fetch(`${process.env.NEXT_PUBLIC_API_URL}/booking`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`},
           body: JSON.stringify({
             ...booking,
             email: studio.ownerEmail,

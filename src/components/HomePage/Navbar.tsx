@@ -70,7 +70,16 @@ function initials(name?: string | null) {
 
 
 function toggleTheme() {
-  document.documentElement.classList.toggle("dark");
+  const root = document.documentElement;
+  const isDark = root.classList.toggle("dark");
+
+  try {
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  } catch {
+    // Storage may be unavailable; the theme still applies for this session.
+  }
+
+  root.style.colorScheme = isDark ? "dark" : "";
 }
 
 export default function Navbar() {

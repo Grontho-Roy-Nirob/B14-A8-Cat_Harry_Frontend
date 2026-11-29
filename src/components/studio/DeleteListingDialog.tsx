@@ -17,21 +17,19 @@ import { useRouter } from "next/navigation";
 
 import { toast } from "@/components/ui/toast";
 import { revalidateStudios } from "@/components/authentication/route";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
-const DeleteListingDialog = ({
-  id,
-  title,
-}: {
-  id: string;
-  title: string;
-}) => {
+const DeleteListingDialog = ({ id, title }: { id: string; title: string }) => {
   const router = useRouter();
 
   const handleDelete = async () => {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/studio/${id}`,
-      { method: "DELETE" }
-    );
+    // Get token from client-side cookies
+    const token = await getTokenFromClient();
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/studio/${id}`, {
+      method: "DELETE",
+      headers: { "Authorization": `Bearer ${token}` },
+    });
 
     await res.json().catch(() => null);
 
@@ -75,13 +73,15 @@ const DeleteListingDialog = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this listing?</AlertDialogTitle>
           <AlertDialogDescription>
-            &quot;{title}&quot; will be removed from Explore and can&apos;t be restored.
-            Pending booking requests for it will be cancelled.
+            &quot;{title}&quot; will be removed from Explore and can&apos;t be
+            restored. Pending booking requests for it will be cancelled.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep listing</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete}>Yes, delete</AlertDialogAction>
+          <AlertDialogAction onClick={handleDelete}>
+            Yes, delete
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

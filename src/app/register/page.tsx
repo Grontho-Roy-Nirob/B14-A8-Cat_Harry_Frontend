@@ -44,17 +44,29 @@ function readPhoto(file: File): Promise<string> {
       const image = new window.Image()
       image.onerror = () => reject(new Error("The selected file is not a valid image."))
       image.onload = () => {
-        const scale = Math.min(1, 512 / Math.max(image.width, image.height))
         const canvas = document.createElement("canvas")
-        canvas.width = Math.max(1, Math.round(image.width * scale))
-        canvas.height = Math.max(1, Math.round(image.height * scale))
         const context = canvas.getContext("2d")
         if (!context) {
           resolve(source)
           return
         }
-        context.drawImage(image, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.8))
+
+        for (const max of [96, 72, 48]) {
+          const scale = Math.min(1, max / Math.max(image.width, image.height))
+          canvas.width = Math.max(1, Math.round(image.width * scale))
+          canvas.height = Math.max(1, Math.round(image.height * scale))
+          context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+          for (const quality of [0.6, 0.45, 0.3]) {
+            const output = canvas.toDataURL("image/webp", quality)
+            if (output.length <= 6000) {
+              resolve(output)
+              return
+            }
+          }
+        }
+
+        reject(new Error("Image is too large. Please use a smaller image."))
       }
       image.src = source
     }

@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 
 import type { IBooking } from "@/types/BookingType";
 import type { IStudio } from "@/types/StudioType";
+import { getTokenFromClient } from "./getTokenFromClient";
 
 const text = (value?: string | number) =>
   value === undefined || value === null || value === "" ? "—" : String(value);
@@ -10,13 +11,16 @@ export async function downloadInvoice(booking: IBooking) {
   let ownerName = booking.ownerName;
   let ownerEmail = booking.ownerEmail;
 
+  // Get token from client-side cookies
+  const token = await getTokenFromClient();
+
   // Older bookings may not have ownerName/ownerEmail stored. Fall back to the
   // studio record using the existing GET /studio/:id endpoint.
   if ((!ownerName || !ownerEmail) && booking.studioId) {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/studio/${booking.studioId}`,
-        { cache: "no-store" },
+        { cache: "no-store", headers: { "Authorization": `Bearer ${token}` } }
       );
       if (res.ok) {
         const studio: IStudio = await res.json();

@@ -18,6 +18,7 @@ import { toast } from "@/components/ui/toast";
 import { sortBookingsNewestFirst } from "@/lib/booking";
 import { downloadInvoice } from "@/lib/invoice";
 import type { IBooking } from "@/types/BookingType";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 const imageUrl = (booking: IBooking) =>
   booking.studioImage || booking.imageUrl || booking.image || "/favicon.ico";
@@ -41,6 +42,9 @@ const HostBookingsList = ({ bookings }: { bookings: IBooking[] }) => {
     const isConfirm = action === "confirm";
     const ids = [booking._id, booking.bookingRef].filter(Boolean) as string[];
 
+    // Get token from client-side cookies
+    const token = await getTokenFromClient();
+
     const results = await Promise.all(
       ids.map((id) =>
         fetch(
@@ -49,7 +53,7 @@ const HostBookingsList = ({ bookings }: { bookings: IBooking[] }) => {
           }`,
           {
             method: "PATCH",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
             body: isConfirm
               ? undefined
               : JSON.stringify({ status: "Cancelled" }),

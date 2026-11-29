@@ -88,37 +88,41 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  --background: #0b0f17;
+  --foreground: #f3f5f8;
+  --card: #141a24;
+  --card-foreground: #f3f5f8;
+  --popover: #171e29;
+  --popover-foreground: #f3f5f8;
+  --primary: #f3f5f8;
+  --primary-foreground: #0b0f17;
+  --brand: #fb923c;
+  --brand-foreground: #0b0f17;
+  --secondary: #1d2531;
+  --secondary-foreground: #e6eaf0;
+  --muted: #1d2531;
+  --muted-foreground: #a7b0bd;
+  --accent: #1d2531;
+  --accent-foreground: #f3f5f8;
+  --destructive: #f87171;
+  --border: #2a3342;
+  --input: #2a3342;
+  --ring: #fb923c;
+  --chart-1: #fb923c;
+  --chart-2: #38bdf8;
+  --chart-3: #a78bfa;
+  --chart-4: #34d399;
+  --chart-5: #f472b6;
+  --sidebar: #141a24;
+  --sidebar-foreground: #f3f5f8;
+  --sidebar-primary: #fb923c;
+  --sidebar-primary-foreground: #0b0f17;
+  --sidebar-accent: #1d2531;
+  --sidebar-accent-foreground: #f3f5f8;
+  --sidebar-border: #2a3342;
+  --sidebar-ring: #fb923c;
 }
 
 @layer base {
@@ -136,4 +140,247 @@
 /* Hero slider dots (Swiper) */
 .hero-swiper .swiper-pagination-bullet-active {
   background: #f97316;
+}
+
+/* ---------------------------------------------------------------------------
+   Dark Mode
+   Every rule below is scoped under `.dark`. Light Mode is deliberately not
+   touched: no existing selector, value, utility class or layout is changed.
+   These unlayered rules override Tailwind's layered hardcoded color utilities
+   used by app components, which do not read the theme tokens.
+--------------------------------------------------------------------------- */
+
+/* Page and surface backgrounds */
+.dark .bg-white {
+  background-color: #141a24;
+}
+.dark .bg-\[\#f8f9fa\] {
+  background-color: #0b0f17;
+}
+.dark .bg-\[\#f4f5fa\] {
+  background-color: #0b0f17;
+}
+.dark .bg-\[\#f1f3f5\] {
+  background-color: #111722;
+}
+.dark .bg-\[\#fff1e6\] {
+  background-color: #241a14;
+}
+.dark .bg-slate-100,
+.dark .bg-slate-50 {
+  background-color: #1d2531;
+}
+.dark .bg-slate-900,
+.dark .bg-\[\#1e293b\] {
+  background-color: #fb923c;
+}
+.dark .bg-\[\#c2410c\] {
+  background-color: #ea580c;
+}
+.dark .hover\:bg-\[\#a33008\]:hover {
+  background-color: #c2410c;
+}
+
+/* Translucent image overlays */
+.dark .bg-white\/95 {
+  background-color: rgb(20 26 36 / 92%);
+}
+.dark .bg-white\/90 {
+  background-color: rgb(20 26 36 / 90%);
+}
+.dark .bg-white\/80 {
+  background-color: rgb(20 26 36 / 82%);
+}
+.dark .bg-white\/70 {
+  background-color: rgb(255 255 255 / 6%);
+}
+.dark .bg-white\/45 {
+  background-color: rgb(255 255 255 / 5%);
+}
+.dark .bg-white\/30 {
+  background-color: rgb(255 255 255 / 4%);
+}
+
+/* Text */
+.dark .text-slate-900,
+.dark .text-\[\#141b2d\] {
+  color: #f3f5f8;
+}
+.dark .text-slate-700 {
+  color: #d7dde6;
+}
+.dark .text-slate-600 {
+  color: #b9c2ce;
+}
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: #a7b0bd;
+}
+.dark .text-\[\#ea580c\],
+.dark .text-\[\#c2410c\] {
+  color: #fb923c;
+}
+.dark .text-orange-700,
+.dark .text-orange-800 {
+  color: #fdba74;
+}
+.dark .hover\:text-slate-900:hover {
+  color: #f3f5f8;
+}
+.dark .text-green-600 {
+  color: #34d399;
+}
+.dark .fill-\[\#ea580c\] {
+  fill: #fb923c;
+}
+
+/* Borders */
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #2a3342;
+}
+.dark .border-orange-100,
+.dark .border-orange-200,
+.dark .border-orange-300 {
+  border-color: #7c3f1d;
+}
+.dark .border-\[\#1e293b\] {
+  border-color: #fb923c;
+}
+.dark .border-red-200 {
+  border-color: #7f1d1d;
+}
+.dark .hover\:border-orange-300:hover {
+  border-color: #fb923c;
+}
+.dark .hover\:border-slate-300:hover {
+  border-color: #3a4554;
+}
+.dark .border-white\/70 {
+  border-color: rgb(255 255 255 / 10%);
+}
+.dark .hover\:border-black:hover {
+  border-color: #f3f5f8;
+}
+.dark .hover\:text-black:hover {
+  color: #f3f5f8;
+}
+
+/* Brand-tinted surfaces */
+.dark .bg-orange-50 {
+  background-color: rgb(251 146 60 / 12%);
+}
+.dark .bg-orange-100 {
+  background-color: rgb(251 146 60 / 16%);
+}
+.dark .bg-blue-100 {
+  background-color: rgb(56 189 248 / 12%);
+}
+
+/* Auth promo panels: recolor the pastel gradients only in dark mode so the
+   headings, descriptions and bullet points stay readable with orange accents. */
+.dark .from-\[\#eaf0ff\] {
+  background-image: linear-gradient(
+    to bottom right,
+    #1a1f36 0%,
+    #231c33 52%,
+    #2a1c2b 100%
+  );
+}
+.dark .from-\[\#ffe8d6\] {
+  background-image: linear-gradient(
+    to bottom right,
+    #2a1b14 0%,
+    #291d26 52%,
+    #1a1f36 100%
+  );
+}
+.dark .from-\[\#eaf0ff\] .text-brand,
+.dark .from-\[\#ffe8d6\] .text-brand {
+  color: #fb923c;
+}
+.dark .from-\[\#eaf0ff\] .text-\[\#141b2d\],
+.dark .from-\[\#ffe8d6\] .text-\[\#141b2d\] {
+  color: #f6f7f9;
+}
+.dark .from-\[\#eaf0ff\] .text-slate-500 {
+  color: #b8c0cc;
+}
+.dark .hover\:bg-orange-100:hover {
+  background-color: rgb(251 146 60 / 20%);
+}
+.dark .hover\:bg-slate-50:hover {
+  background-color: #1d2531;
+}
+
+/* Status badges and semantic actions */
+.dark .bg-amber-50 {
+  background-color: rgb(251 191 36 / 14%);
+}
+.dark .text-amber-700 {
+  color: #fcd34d;
+}
+.dark .bg-green-50 {
+  background-color: rgb(52 211 153 / 14%);
+}
+.dark .text-green-700 {
+  color: #6ee7b7;
+}
+.dark .bg-green-600 {
+  background-color: #059669;
+}
+.dark .hover\:bg-green-700:hover {
+  background-color: #047857;
+}
+.dark .bg-blue-50 {
+  background-color: rgb(96 165 250 / 14%);
+}
+.dark .text-blue-700 {
+  color: #93c5fd;
+}
+.dark .bg-red-50 {
+  background-color: rgb(248 113 113 / 14%);
+}
+.dark .text-red-600,
+.dark .text-red-700 {
+  color: #fca5a5;
+}
+.dark .hover\:bg-red-50:hover {
+  background-color: rgb(248 113 113 / 18%);
+}
+.dark .hover\:text-red-700:hover {
+  color: #fca5a5;
+}
+
+/* Native controls and selection */
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #7d8794;
+}
+.dark ::selection {
+  background-color: rgb(251 146 60 / 35%);
+  color: #ffffff;
+}
+
+/* Scrollbars */
+.dark * {
+  scrollbar-color: #3a4554 #0b0f17;
+}
+.dark *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.dark *::-webkit-scrollbar-track {
+  background: #0b0f17;
+}
+.dark *::-webkit-scrollbar-thumb {
+  background: #39424f;
+  border-radius: 9999px;
+}
+
+/* Slider dots */
+.dark .hero-swiper .swiper-pagination-bullet {
+  background: #7d8794;
+  opacity: 0.5;
 }

@@ -17,6 +17,7 @@ import StatusBadge from "@/components/booking/StatusBadge";
 import { toast } from "@/components/ui/toast";
 import { downloadInvoice } from "@/lib/invoice";
 import type { IBooking } from "@/types/BookingType";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 const imageUrl = (booking: IBooking) =>
   booking.studioImage || booking.imageUrl || booking.image || "/favicon.ico";
@@ -29,11 +30,14 @@ const MyBookingCard = ({ booking }: { booking: IBooking }) => {
   const status = booking.status || "Pending";
 
   const handleCancel = async () => {
+    // Get token from client-side cookies
+    const token = await getTokenFromClient();
+
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/my-bookings/${booking._id}`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({ status: "Cancelled" }),
       },
     );

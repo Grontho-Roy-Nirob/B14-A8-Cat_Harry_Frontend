@@ -16,6 +16,7 @@ import BookingCard from "@/components/booking/BookingCard";
 import { auth } from "@/lib/auth";
 import { rating } from "@/lib/studio";
 import type { IStudio } from "@/types/StudioType";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 const StudioDetailsPage = async ({
   params,
@@ -25,11 +26,17 @@ const StudioDetailsPage = async ({
   const { id } = await params;
   const requestHeaders = await headers();
 
+  //Get token from server side cookies
+  const token = await getTokenFromServer();
+
   // Auth check and studio lookup are independent — run them in parallel.
   const [session, res] = await Promise.all([
     auth.api.getSession({ headers: requestHeaders }),
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/studio/${id}`, {
       cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     }),
   ]);
 

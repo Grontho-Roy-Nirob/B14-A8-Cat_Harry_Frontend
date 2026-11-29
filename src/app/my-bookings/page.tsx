@@ -5,14 +5,22 @@ import { ChevronRight } from "lucide-react";
 import { auth } from "@/lib/auth";
 import MyBookingsList from "@/components/booking/MyBookingsList";
 import type { IBooking } from "@/types/BookingType";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 const MyBookingsPage = async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   const email = session?.user?.email ?? "";
 
+  //Get token from server side cookies
+  const token = await getTokenFromServer();
+
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/my-bookings/${email}`,
-    { cache: "no-store" },
+    `${process.env.NEXT_PUBLIC_API_URL}/my-bookings/${email}`,{
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
   );
   const bookings: IBooking[] = await res.json();
 

@@ -14,11 +14,16 @@ import {
 import { Button } from "../ui/button";
 import { Trash2 } from "lucide-react";
 import { redirect } from "next/navigation";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 const DeleteStudioDialog = ({ id }: { id: string }) => {
   const handleDeleteStudio = async () => {
+    // Get token from client-side cookies
+    const token = await getTokenFromClient();
+
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/studio/${id}`, {
       method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     redirect("/studios");
@@ -44,7 +49,8 @@ const DeleteStudioDialog = ({ id }: { id: string }) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete this studio listing.
+              This action cannot be undone. This will permanently delete this
+              studio listing.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
