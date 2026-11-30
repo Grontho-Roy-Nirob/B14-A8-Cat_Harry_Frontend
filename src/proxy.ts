@@ -9,7 +9,12 @@ export async function proxy(request: NextRequest) {
   try {
     const session = await auth.api.getSession({ headers: request.headers });
     isAuthenticated = Boolean(session?.user);
-  } catch {
+  } catch (error) {
+    console.error("PROXY SESSION ERROR:", {
+      path: request.nextUrl.pathname,
+      hasCookie: request.headers.has("cookie"),
+      error,
+    });
     isAuthenticated = false;
   }
 
