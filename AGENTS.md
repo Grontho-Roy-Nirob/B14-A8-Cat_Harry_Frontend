@@ -27,27 +27,38 @@ Routes: `/`, `/login`, `/register`, `/forgot-password`, `/studios`, `/studios/[i
 - Baseline `npm run lint` exits 1 with exactly 1 pre-existing `react-hooks/set-state-in-effect`
   error in generated `src/components/ui/carousel.tsx:98`, 0 warnings. Add no new errors.
 
-## Backend and env
+## Backend, API auth, and env
 
 - Separate Express API in sibling repo `../B14-A8-Cat_Harry_Backend` (port 8000); start it
-  separately for any data-backed page. There is no API client layer (`src/lib/api.ts` does not
-  exist): server pages and client components `fetch(`${process.env.NEXT_PUBLIC_API_URL}/...`)`
-  directly, usually with `cache: "no-store"`.
+  separately for any data-backed page — both servers must run. There is no API client layer
+  (`src/lib/api.ts` does not exist): server pages and client components
+  call `fetch(process.env.NEXT_PUBLIC_API_URL + "/...")` directly, usually with
+  `cache: "no-store"`.
+- **Every API call except `GET /studios` and `GET /featured-studios` needs
+  `Authorization: Bearer <JWT>`.** The backend's `verifyToken` middleware checks it with `jose`
+  against this app's `/api/auth/jwks`; a bare fetch 401s. Use `getTokenFromServer()` in server
+  pages and `getTokenFromClient()` in client components (`src/lib/getTokenFrom{Server,Client}.ts`).
+  The `jwt()` plugin in `src/lib/auth.ts` mints those tokens — don't remove it. (The sibling
+  backend's own AGENTS.md wrongly claims JWT auth is absent; trust its `index.js`.)
 - Endpoints: `GET /studios`, `/featured-studios`, `/studio/:id`, `/my-listings/:email`,
   `/my-bookings/:email`; `POST /add-studio`, `/booking`; `PATCH /studio/:id`,
-  `/my-bookings/:id`, `/my-bookings/:id/confirm`; `DELETE /studio/:id`. Backend forces booking
-  `status: "Pending"` on POST; invoices show only for Confirmed/Completed.
+  `/my-bookings/:id`, `/my-bookings/:id/confirm`; `DELETE /studio/:id`, `/my-bookings/:id`.
+  Backend forces booking `status: "Pending"` on POST; invoices show only for Confirmed/Completed.
 - `.env` is gitignored but present locally: `MONGODB_URI`, `MONGODB_DB`, `BETTER_AUTH_SECRET`,
   `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_API_URL`,
   `NEXT_PUBLIC_CLIENT_URL` (unused in `src/`). `NEXT_PUBLIC_API_URL` must be reachable from both
-  browser and Next server; the backend has its own `.env` / `DB_NAME`.
+  browser and Next server; the backend resolves `$CLIENT_URL/api/auth/jwks`, so `CLIENT_URL`
+  must point back at this frontend. Manual test login (from README): `siyam@gmail.com` /
+  `Siyam1234`.
 
 ## Data-flow gotchas
 
 - `/studios` is the exception to no-store: it fetches with `next: { revalidate: 60 }` (ISR).
   `revalidateStudios()` in `src/components/authentication/route.ts` (a `"use server"` module,
-  despite the name — not an API route) calls `revalidatePath("/studios")` and is invoked by
-  `StudioForm` / `DeleteListingDialog` after add/edit/delete. Preserve it.
+  despite the name — not an API route) calls `revalidatePath("/studios")` but silently no-ops
+  without a session; `StudioForm` / `DeleteListingDialog` call it after add/edit/delete. Preserve it.
+  The other delete component, `DeleteStudioDialog` (studio detail page), does NOT revalidate — it
+  deletes then `redirect("/studios")`. Don't conflate the two dialogs.
 - `?category=` on `/studios` only sets `initialCategory`; filtering, search and sort are
   client-side in `studios-grid.tsx`.
 - Home `Banner` (client) fetches `/studios` and slides with **Swiper** (`swiper/react`);
@@ -63,9 +74,10 @@ Routes: `/`, `/login`, `/register`, `/forgot-password`, `/studios`, `/studios/[i
   slot keys are 12-hour strings like `"9:00 AM"` and existing bookings rely on that format
   (`toHourKey` in `BookingCard`). Non-Cancelled bookings block their hour range.
 - Auth lives **in this frontend**, not the API: `src/lib/auth.ts` (Better Auth + MongoDB adapter,
-  email/password min length 6, Google OAuth) is mounted once by `src/app/api/auth/[...all]/route.ts`
-  via `toNextJsHandler(auth)`; browser uses `src/lib/auth-client.ts` (`BETTER_AUTH_URL`); server
-  pages use `auth.api.getSession({ headers: await headers() })`. `src/proxy.ts` (not
+  email/password min length 6, Google OAuth, `jwt()` plugin + JWT cookie cache) is mounted once by
+  `src/app/api/auth/[...all]/route.ts` via `toNextJsHandler(auth)` — this route also serves
+  `/api/auth/jwks` for the backend. Browser uses `src/lib/auth-client.ts` (`BETTER_AUTH_URL`);
+  server pages use `auth.api.getSession({ headers: await headers() })`. `src/proxy.ts` (not
   `middleware.ts`) guards `/add-studio`, `/my-listings`, `/my-bookings`, `/host-bookings`,
   `/studios/edit/*`, redirecting to `/login`. Don't add a second `/api/auth` route or
   `middleware.ts` (deprecated in Next 16).
