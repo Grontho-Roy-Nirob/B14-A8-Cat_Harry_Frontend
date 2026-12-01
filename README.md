@@ -8,11 +8,7 @@ StudioSpace is a full-stack marketplace where creative professionals can list th
 
 ## Live Website URL
 
-> **TODO — add the deployed URL before submission.**
->
-> No deployed URL is configured anywhere in the project (the committed configuration only contains local development URLs). Replace this note with the real live link, for example on Vercel or Render.
-
-Local development URL: `http://localhost:3000`
+Live website: https://b14-a8-cat-harry-frontend.vercel.app/
 
 ---
 
